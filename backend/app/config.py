@@ -18,8 +18,8 @@ class Settings(BaseSettings):
     debug: bool = True
     environment: str = "development"
     
-    # CORS origins as a comma-separated string from .env
-    cors_origins: str = "http://localhost:3000,http://localhost:5030"
+    # CORS origins as a comma-separated string from .env, or '*' to allow all
+    cors_origins: str = "*"
     
     # Cloudinary — product image storage
     cloudinary_cloud_name: str = ""
@@ -37,18 +37,10 @@ class Settings(BaseSettings):
     @property
     def allowed_origins(self) -> List[str]:
         """Parse CORS origins from comma-separated string"""
+        if not self.cors_origins or self.cors_origins.strip() == "*":
+            return ["*"]
         origins = [o.strip() for o in self.cors_origins.split(",") if o.strip()]
-        # Always include defaults
-        defaults = [
-            "http://localhost:3000",
-            "http://localhost:5030",
-            "http://localhost:52735",
-            "http://127.0.0.1:3000",
-            "http://127.0.0.1:5030",
-            "http://localhost:3001",
-            "http://127.0.0.1:3001",
-        ]
-        return list(set(origins + defaults))
+        return origins
 
 
 # Create settings instance

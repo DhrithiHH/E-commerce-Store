@@ -29,15 +29,27 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-# CORS middleware — explicit localhost origins
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.allowed_origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-print("[OK] CORS configured for: " + str(settings.allowed_origins), flush=True)
+# CORS middleware — supports any local port and deployed frontend domains
+cors_origins = settings.allowed_origins
+if "*" in cors_origins or not cors_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origin_regex=r"^https?://.*",
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+    print("[OK] CORS configured: all origins and ports allowed", flush=True)
+else:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_origins,
+        allow_origin_regex=r"^https?://.*",
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+    print("[OK] CORS configured for: " + str(cors_origins), flush=True)
 
 # Import and register routers
 from app.routers import auth, products, cart, orders, admin, upload, favorites
@@ -80,9 +92,10 @@ async def root():
     }
 
 if __name__ == "__main__":
+    port = int(os.environ.get("PORT", settings.port))
     uvicorn.run(
         "app.main:app",
         host=settings.host,
-        port=settings.port,
+        port=port,
         reload=settings.debug
     )
