@@ -40,10 +40,14 @@ class Settings(BaseSettings):
         origins = [o.strip() for o in self.cors_origins.split(",") if o.strip()]
         # Always include defaults
         defaults = [
-    		"http://localhost:3000",
-    		"http://localhost:5030",
-    		"http://localhost:52735"
-]
+            "http://localhost:3000",
+            "http://localhost:5030",
+            "http://localhost:52735",
+            "http://127.0.0.1:3000",
+            "http://127.0.0.1:5030",
+            "http://localhost:3001",
+            "http://127.0.0.1:3001",
+        ]
         return list(set(origins + defaults))
 
 

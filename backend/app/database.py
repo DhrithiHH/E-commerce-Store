@@ -21,7 +21,7 @@ try:
     engine = create_engine(
         DATABASE_URL,
         pool_pre_ping=True,
-        connect_args={"connect_timeout": 5},
+        connect_args={"connect_timeout": 10},
         echo=False,
         pool_size=5,
         max_overflow=10
@@ -51,16 +51,18 @@ def get_db():
     finally:
         db.close()
 
-def create_tables():
+def create_tables() -> bool:
     """Create all tables using SQLAlchemy models"""
     if engine is None:
         print("[WARN] Database engine not available, skipping table creation", flush=True)
-        return
+        return False
     try:
         Base.metadata.create_all(bind=engine)
         print("[OK] Database tables created/verified successfully", flush=True)
+        return True
     except Exception as e:
         print("[WARN] Could not create tables: " + str(e), flush=True)
+        return False
 
 def init_db():
     """Initialize database with tables and sample data"""
@@ -69,7 +71,9 @@ def init_db():
         return
     
     # Create tables
-    create_tables()
+    if not create_tables():
+        print("[WARN] Skipping seeding because table creation failed", flush=True)
+        return
     
     try:
         from passlib.context import CryptContext
